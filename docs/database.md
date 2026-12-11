@@ -28,15 +28,9 @@ User 1──1 CandidateProfile 1──* Resume 1──* Application *──1 Job
  │                                                        │
  │ 1──* PasswordResetToken     Application 1──* ApplicationStatusHistory
  │ 1──* Notification           Application 1──* Interview
- │ 1──* PerformanceReview      Application 1──1 ResumeAnalysis
- │ 1──* Job (createdBy)
- └──1 Employee (nullable link)
-
-Employee *──1 Department
-Employee 1──* Attendance           (unique: employeeId+date)
-Employee 1──* LeaveRequest *──1 LeaveType
-Employee 1──* LeaveBalance         (unique: employeeId+leaveTypeId+year)
-Employee 1──* PerformanceReview    (reviewer → User)
+ │ 1──* Job (createdBy)        Application 1──1 ResumeAnalysis
+ │                            Application 1──* EvaluationHistory
+ │                            Application 1──* HRReview
 
 AuditLog / SystemSetting           (standalone)
 ```
@@ -46,34 +40,26 @@ AuditLog / SystemSetting           (standalone)
 ```mermaid
 erDiagram
   USER ||--o| CANDIDATE_PROFILE : has
-  USER ||--o| EMPLOYEE : "may become"
   USER ||--o{ PASSWORD_RESET_TOKEN : requests
   USER ||--o{ NOTIFICATION : receives
   USER ||--o{ JOB : creates
-  USER ||--o{ PERFORMANCE_REVIEW : reviews
   CANDIDATE_PROFILE ||--o{ RESUME : uploads
   CANDIDATE_PROFILE ||--o{ APPLICATION : submits
   RESUME ||--o{ APPLICATION : supports
   JOB ||--o{ APPLICATION : receives
   DEPARTMENT ||--o{ JOB : groups
-  DEPARTMENT ||--o{ EMPLOYEE : employs
   APPLICATION ||--o{ APPLICATION_STATUS_HISTORY : logs
   APPLICATION ||--o{ INTERVIEW : schedules
   APPLICATION ||--o| RESUME_ANALYSIS : scored_by
   APPLICATION ||--o{ EVALUATION_HISTORY : snapshots
   APPLICATION ||--o{ HR_REVIEW : reviewed_by
-  EMPLOYEE ||--o{ ATTENDANCE : has
-  EMPLOYEE ||--o{ LEAVE_REQUEST : makes
-  EMPLOYEE ||--o{ LEAVE_BALANCE : holds
-  LEAVE_TYPE ||--o{ LEAVE_REQUEST : typed
-  LEAVE_TYPE ||--o{ LEAVE_BALANCE : quota
 ```
 
 ## 3. Model reference
 
 | Model | Purpose | Key constraints / indexes |
 |---|---|---|
-| `User` | All accounts (ADMIN/HR/CANDIDATE/EMPLOYEE) | `email` unique; idx `role`, `status` |
+| `User` | Accounts (ADMIN/HR/CANDIDATE) | `email` unique; idx `role`, `status` |
 | `PasswordResetToken` | Hashed reset tokens | idx `userId`; `expiresAt`, `usedAt` |
 | `CandidateProfile` | Candidate details, completeness fields | `userId` unique |
 | `Resume` | Uploaded PDF/DOCX + extracted text/structured data | `storedName` unique; idx `candidateId`, `(candidateId, contentHash)`, `parseStatus` |
@@ -85,22 +71,14 @@ erDiagram
 | `ResumeAnalysis` | Latest 12-parameter AI result: weights, evidence, recommendation, version | **unique `applicationId`** |
 | `EvaluationHistory` | Score/weight/recommendation snapshot for each evaluation run | idx `(applicationId, createdAt)` |
 | `HRReview` | Human review decision, reason, comments, reviewer snapshot | idx `(applicationId, createdAt)` |
-| `Employee` | Workforce records (`HS-EMP-####`) | `employeeCode`, `workEmail` unique; `userId` unique nullable; `sourceApplicationId` unique nullable (idempotent hire) |
-| `Attendance` | One row per employee per day | **unique `(employeeId, date)`**; idx `date` |
-| `LeaveType` | Types + annual quota | `name` unique |
-| `LeaveRequest` | Requests + decision metadata | idx `employeeId`, `status` |
-| `LeaveBalance` | Yearly quota/used per type | **unique `(employeeId, leaveTypeId, year)`** |
-| `PerformanceReview` | Periodic reviews 1–5 | idx `employeeId` |
 | `Notification` | In-app alerts | idx `(userId, isRead)` |
 | `AuditLog` | Tamper-tolerant action trail | idx `(entityType, entityId)`, `createdAt` |
-| `SystemSetting` | Org settings (work hours, grace) | `key` unique |
+| `SystemSetting` | Application configuration | `key` unique |
 
 ## 4. Design reasoning (viva-ready)
 
 1. **Why a snapshot of scores on `Application`?** Ranking lists and dashboards read thousands of rows; they should not parse analysis JSON each time. `ResumeAnalysis` remains the latest detailed report, and `EvaluationHistory` preserves prior runs.
-2. **Why `sourceApplicationId` on Employee?** Makes hire→employee conversion idempotent and traceable; a retried workflow returns the existing record instead of duplicating.
-3. **Why unique `(jobId, candidateId)`?** Duplicate application prevention is enforced by the database, not just code — the strongest guarantee.
-4. **Why unique `(employeeId, date)` on Attendance?** Blocks double-marking at DB level; corrections update the same row and record the editor (`createdById`/`updatedById`).
+2. **Why unique `(jobId, candidateId)`?** Duplicate application prevention is enforced by the database, not just code — the strongest guarantee.
 5. **Why denormalized actor fields in history/audit?** Actor identity must survive user deletion; these are historical records, not live relations.
 6. **JSON-string columns** — SQLite lacks scalar lists; documented above for MySQL.
 7. **Cascades:** user→candidate profile→resumes→applications→history/analyses (deleting a candidate removes their PII); department refs are `SetNull` (history preserved); reviewer `SetNull` (review survives with reviewerName snapshot).

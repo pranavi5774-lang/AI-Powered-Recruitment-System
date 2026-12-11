@@ -15,16 +15,15 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'HireSphere AI — AI-Powered Recruitment & Employee Management System',
+  title: 'HireSphere AI — AI-Powered Recruitment System',
   description:
-    'HireSphere AI is a full-stack recruitment and HR platform: explainable TF-IDF resume matching, applicant pipeline management, and a complete employee lifecycle — attendance, leave, performance — with full HR control.',
+    'HireSphere AI is a recruitment platform with explainable TF-IDF resume matching, applicant pipeline management, interview scheduling and human-led hiring decisions.',
   keywords: [
     'HireSphere AI',
     'recruitment',
     'applicant tracking system',
     'TF-IDF resume matching',
-    'HR management',
-    'employee management',
+    'HR recruitment',
     'Next.js',
     'TypeScript',
   ],
@@ -33,9 +32,9 @@ export const metadata: Metadata = {
     icon: '/logo.svg',
   },
   openGraph: {
-    title: 'HireSphere AI — AI-Powered Recruitment & Employee Management',
+    title: 'HireSphere AI — AI-Powered Recruitment',
     description:
-      'Explainable AI resume screening plus the full employee lifecycle — jobs, applications, interviews, attendance, leave and performance — in one platform.',
+      'Explainable AI resume screening, applicant tracking and interview management in one recruitment platform.',
     siteName: 'HireSphere AI',
     type: 'website',
   },

@@ -1,4 +1,4 @@
-// GET  /api/applications — role-scoped list (CANDIDATE/EMPLOYEE own; HR/ADMIN all)
+// GET  /api/applications — role-scoped list (CANDIDATE own; HR/ADMIN all)
 // POST /api/applications — candidate applies to a job (runs AI pipeline synchronously)
 
 export const dynamic = 'force-dynamic';
@@ -35,7 +35,6 @@ export const GET = handler(async (req) => {
   };
 
   if (!isStaff) {
-    // CANDIDATE / EMPLOYEE → only their own applications
     const profile = await db.candidateProfile.findUnique({ where: { userId: session.sub }, select: { id: true } });
     where = { ...where, candidateId: profile?.id ?? 'none' };
   } else if (p.search) {

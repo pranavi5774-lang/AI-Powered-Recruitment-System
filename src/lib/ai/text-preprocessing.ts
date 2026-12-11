@@ -23,6 +23,7 @@ const STOPWORDS = new Set([
  */
 export function lightStem(word: string): string {
   if (word.length <= 3) return word;
+  if (/[.+#]/.test(word)) return word;
   if (word.endsWith('ies') && word.length > 4) return word.slice(0, -3) + 'y';
   if (word.endsWith('sses')) return word.slice(0, -2);
   if (word.endsWith('ing') && word.length > 5) return word.slice(0, -3);

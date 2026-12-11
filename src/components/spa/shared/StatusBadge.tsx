@@ -6,10 +6,10 @@ import { cn } from '@/lib/utils'
 // ============================================================
 // StatusBadge — consistent status colors across the whole app.
 // Palette contract (do not introduce new ad-hoc colors):
-//   green  = HIRED / APPROVED / PRESENT / ACTIVE / SUCCESS / OPEN
-//   amber  = PENDING / UNDER_REVIEW / LATE / HALF_DAY / ON_PROBATION
+//   green  = HIRED / APPROVED / ACTIVE / SUCCESS / OPEN
+//   amber  = PENDING / UNDER_REVIEW
 //   violet = INTERVIEW / SCHEDULED   (violet instead of default blue)
-//   red    = REJECTED / ABSENT / TERMINATED / FAILED
+//   red    = REJECTED / FAILED / SUSPENDED
 //   slate  = WITHDRAWN / CLOSED / CANCELLED / DRAFT
 //   cyan   = SHORTLISTED
 //   violet-strong = SELECTED
@@ -41,19 +41,6 @@ const STATUS_TONES: Record<string, Tone> = {
   CANCELLED: 'slate',
   FAILED: 'red',
   SUSPENDED: 'red',
-  // attendance
-  PRESENT: 'green',
-  ABSENT: 'red',
-  LATE: 'amber',
-  HALF_DAY: 'amber',
-  LEAVE: 'cyan',
-  WFH: 'cyan',
-  HOLIDAY: 'slate',
-  // employee lifecycle
-  ON_PROBATION: 'amber',
-  ON_LEAVE: 'cyan',
-  RESIGNED: 'slate',
-  TERMINATED: 'red',
   // resumes
   PENDING_PARSE: 'amber',
 }

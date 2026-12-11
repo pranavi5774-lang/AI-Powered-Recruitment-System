@@ -13,7 +13,7 @@ export function ReportsPage(_props: unknown) {
   return (
     <ReportsView
       title="Reports"
-      description="Recruitment, pipeline, workforce, attendance, leave, performance and AI-screening exports. Filter by date, export as CSV or print."
+      description="Recruitment, pipeline and AI-screening exports. Filter by date, export as CSV or print."
     />
   )
 }

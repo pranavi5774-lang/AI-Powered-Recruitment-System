@@ -14,7 +14,7 @@
 import { create } from 'zustand'
 import { get, post, setToken } from '@/lib/api-client'
 
-export type Role = 'ADMIN' | 'HR' | 'CANDIDATE' | 'EMPLOYEE'
+export type Role = 'ADMIN' | 'HR' | 'CANDIDATE'
 
 export type AuthUser = {
   id: string
@@ -23,7 +23,6 @@ export type AuthUser = {
   role: Role
   phone?: string | null
   status?: string
-  hasEmployeeRecord?: boolean
   candidateProfile?: {
     id: string
     headline?: string | null
@@ -95,7 +94,6 @@ export const ROLE_HOME: Record<Role, string> = {
   ADMIN: '#/admin/dashboard',
   HR: '#/hr/dashboard',
   CANDIDATE: '#/portal/dashboard',
-  EMPLOYEE: '#/employee/dashboard',
 }
 
 /** Which roles may view a given top-level area. */
@@ -107,8 +105,6 @@ export function rolesForArea(area: string): Role[] | null {
       return ['HR', 'ADMIN']
     case 'portal':
       return ['CANDIDATE']
-    case 'employee':
-      return ['EMPLOYEE']
     default:
       return null
   }

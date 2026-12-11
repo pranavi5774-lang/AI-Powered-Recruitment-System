@@ -1,12 +1,12 @@
 // GET /api/reports/[type]?from=&to=&month=&format=(json|csv) — HR/ADMIN reports
-// Types: recruitment | pipeline | employees | attendance | leaves | performance | screening
+// Types: recruitment | pipeline | screening
 
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { ok, handler, requireAuth, logAudit, ApiError, clientIp } from '@/lib/api';
 import { db } from '@/lib/db';
-import { monthRange, isoDate } from '@/lib/datetime';
+import { isoDate } from '@/lib/datetime';
 
 interface Column {
   key: string;
@@ -17,7 +17,7 @@ interface ReportData {
   rows: Record<string, string | number | null>[];
 }
 
-const REPORT_TYPES = ['recruitment', 'pipeline', 'employees', 'attendance', 'leaves', 'performance', 'screening'] as const;
+const REPORT_TYPES = ['recruitment', 'pipeline', 'screening'] as const;
 type ReportType = (typeof REPORT_TYPES)[number];
 
 function csvEscape(value: unknown): string {
@@ -99,125 +99,6 @@ async function buildReport(type: ReportType, from?: Date, to?: Date, month?: str
           status: a.status,
           matchScore: round2(a.matchScore),
           appliedAt: iso(a.appliedAt),
-        })),
-      };
-    }
-    case 'employees': {
-      const employees = await db.employee.findMany({
-        orderBy: { employeeCode: 'asc' },
-        include: { department: { select: { name: true } } },
-      });
-      return {
-        columns: [
-          { key: 'employeeCode', label: 'Employee Code' },
-          { key: 'name', label: 'Name' },
-          { key: 'designation', label: 'Designation' },
-          { key: 'department', label: 'Department' },
-          { key: 'status', label: 'Status' },
-          { key: 'joiningDate', label: 'Joining Date' },
-          { key: 'workEmail', label: 'Work Email' },
-        ],
-        rows: employees.map((e) => ({
-          employeeCode: e.employeeCode,
-          name: e.name,
-          designation: e.designation,
-          department: e.department?.name ?? '',
-          status: e.status,
-          joiningDate: isoDate(e.joiningDate),
-          workEmail: e.workEmail,
-        })),
-      };
-    }
-    case 'attendance': {
-      const range = month ? monthRange(month) : null;
-      const records = await db.attendance.findMany({
-        where: range ? { date: { gte: range.start, lt: range.end } } : {},
-        orderBy: [{ date: 'desc' }, { employeeId: 'asc' }],
-        include: { employee: { select: { name: true, employeeCode: true } } },
-      });
-      return {
-        columns: [
-          { key: 'employeeCode', label: 'Employee Code' },
-          { key: 'name', label: 'Employee' },
-          { key: 'date', label: 'Date' },
-          { key: 'status', label: 'Status' },
-          { key: 'checkIn', label: 'Check In' },
-          { key: 'checkOut', label: 'Check Out' },
-          { key: 'workHours', label: 'Work Hours' },
-          { key: 'note', label: 'Note' },
-        ],
-        rows: records.map((r) => ({
-          employeeCode: r.employee.employeeCode,
-          name: r.employee.name,
-          date: isoDate(r.date),
-          status: r.status,
-          checkIn: r.checkIn ? r.checkIn.toISOString().slice(11, 16) : null,
-          checkOut: r.checkOut ? r.checkOut.toISOString().slice(11, 16) : null,
-          workHours: r.workHours,
-          note: r.note,
-        })),
-      };
-    }
-    case 'leaves': {
-      const requests = await db.leaveRequest.findMany({
-        where: {
-          ...(from ? { createdAt: { gte: from } } : {}),
-          ...(to ? { createdAt: { lte: to } } : {}),
-        },
-        orderBy: { createdAt: 'desc' },
-        include: {
-          employee: { select: { name: true, employeeCode: true } },
-          leaveType: { select: { name: true } },
-        },
-      });
-      return {
-        columns: [
-          { key: 'employeeCode', label: 'Employee Code' },
-          { key: 'name', label: 'Employee' },
-          { key: 'leaveType', label: 'Leave Type' },
-          { key: 'startDate', label: 'Start Date' },
-          { key: 'endDate', label: 'End Date' },
-          { key: 'days', label: 'Days' },
-          { key: 'status', label: 'Status' },
-          { key: 'createdAt', label: 'Requested At' },
-        ],
-        rows: requests.map((r) => ({
-          employeeCode: r.employee.employeeCode,
-          name: r.employee.name,
-          leaveType: r.leaveType.name,
-          startDate: isoDate(r.startDate),
-          endDate: isoDate(r.endDate),
-          days: r.days,
-          status: r.status,
-          createdAt: iso(r.createdAt),
-        })),
-      };
-    }
-    case 'performance': {
-      const reviews = await db.performanceReview.findMany({
-        where: {
-          ...(from ? { reviewDate: { gte: from } } : {}),
-          ...(to ? { reviewDate: { lte: to } } : {}),
-        },
-        orderBy: { reviewDate: 'desc' },
-        include: { employee: { select: { name: true, employeeCode: true } } },
-      });
-      return {
-        columns: [
-          { key: 'employeeCode', label: 'Employee Code' },
-          { key: 'name', label: 'Employee' },
-          { key: 'period', label: 'Period' },
-          { key: 'rating', label: 'Rating' },
-          { key: 'reviewer', label: 'Reviewer' },
-          { key: 'reviewDate', label: 'Review Date' },
-        ],
-        rows: reviews.map((r) => ({
-          employeeCode: r.employee.employeeCode,
-          name: r.employee.name,
-          period: r.period,
-          rating: r.rating,
-          reviewer: r.reviewerName,
-          reviewDate: isoDate(r.reviewDate),
         })),
       };
     }

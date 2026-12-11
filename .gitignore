@@ -12,6 +12,9 @@ node_modules
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
+/prisma/test-e2e.db
 
 # next.js
 /.next/
@@ -59,6 +62,7 @@ server.log
 # hiresphere: private resume uploads & demo database
 uploads/
 db/*.db
+/prisma/*.db*
 dev.log
 server.log
 
@@ -67,4 +71,24 @@ HireSphere-AI/
 Review-2-Deliverables/Backend-Code/
 Review-2-Deliverables/Database-Code/
 Review-2-Deliverables/Frontend-Code/
+Project-Code-Separated/
+Review-2-Deliverables/HireSphere_AI_Complete_Review_2_Project/
 *.zip
+
+# Local academic reports and legacy review artifacts
+/Review 1 (AI powered recruitment & Employee management System).pdf
+/Review-2 Rubrics for design and Implementation.pdf
+/guide lines for REview-2 ppt preparation.pdf
+Review-2-Deliverables/*.pptx
+Review-2-Deliverables/*.zip
+Review-2-Deliverables/Analysis_output_1.png
+Review-2-Deliverables/Backend_Complete_Source_Code.md
+Review-2-Deliverables/database_er_diagram.png
+Review-2-Deliverables/file*.png
+Review-2-Deliverables/flowchart_admin_hr_management.png
+Review-2-Deliverables/flowchart_application_lifecycle.png
+Review-2-Deliverables/flowchart_candidate_registration.png
+Review-2-Deliverables/mit_university_logo_official.png
+Review-2-Deliverables/sample_images_uploaded.jpg
+Review-2-Deliverables/system_architecture_diagram.png
+Review-2-Deliverables/website_*.png

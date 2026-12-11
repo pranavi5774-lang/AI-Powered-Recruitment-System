@@ -77,7 +77,6 @@ export function label(value: string | null | undefined): string {
     WFH: 'Work From Home',
     UNDER_REVIEW: 'Under Review',
     ON_PROBATION: 'On Probation',
-    ON_LEAVE: 'On Leave',
   }
   return (
     overrides[value] ??

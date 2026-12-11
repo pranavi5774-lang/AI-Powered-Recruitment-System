@@ -46,10 +46,10 @@ bun install            # or: npm ci
 bun run db:push        # or: bunx prisma migrate deploy   (production: migrate deploy)
 bun run build          # produces standalone build
 
-# 2. start (standalone output)
-NODE_ENV=production node .next/standalone/server.js
+# 2. start (standalone output, port 7000 by default; override with PORT)
+npm run start
 # with process manager
-pm2 start .next/standalone/server.js --name hiresphere
+PORT=7000 pm2 start .next/standalone/server.js --name hiresphere
 ```
 
 For the classic Flask-like VPS layout, put **Nginx (HTTPS) → Node process** in front:
@@ -121,5 +121,5 @@ bunx prisma migrate status      # verify
 2. Register a fresh candidate → upload your own PDF → see a parsed summary.
 3. Apply to an open job → instant AI score appears.
 4. Login as HR → open the application → analysis panel + evidence visible.
-5. Approve a leave as HR → employee balance decremented.
+5. Move a candidate through the hiring pipeline and verify the status history is recorded.
 6. Check `#/admin/audit` shows the actions above.

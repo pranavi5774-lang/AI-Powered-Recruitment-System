@@ -8,7 +8,7 @@
 
 import * as React from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { Building2, Clock, Save, Settings as SettingsIcon, Timer } from 'lucide-react'
+import { Building2, Save, Settings as SettingsIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { get, patch } from '@/lib/api-client'
@@ -25,16 +25,10 @@ type SettingRow = { id: string; key: string; value: string; updatedAt: string }
 
 type SettingsForm = {
   org_name: string
-  work_start: string
-  work_end: string
-  late_after_minutes: string
 }
 
 const DEFAULTS: SettingsForm = {
   org_name: '',
-  work_start: '09:00',
-  work_end: '18:00',
-  late_after_minutes: '15',
 }
 
 const FIELDS: {
@@ -42,38 +36,12 @@ const FIELDS: {
   label: string
   hint: string
   icon: React.ComponentType<{ className?: string }>
-  type?: string
-  min?: number
-  max?: number
 }[] = [
   {
     key: 'org_name',
     label: 'Organization name',
     hint: 'Shown across the workspace and exports.',
     icon: Building2,
-  },
-  {
-    key: 'work_start',
-    label: 'Work hours start',
-    hint: 'Expected check-in time (HH:mm).',
-    icon: Clock,
-    type: 'time',
-  },
-  {
-    key: 'work_end',
-    label: 'Work hours end',
-    hint: 'Expected check-out time (HH:mm).',
-    icon: Clock,
-    type: 'time',
-  },
-  {
-    key: 'late_after_minutes',
-    label: 'Late grace period (minutes)',
-    hint: 'Check-ins after start + grace are marked Late.',
-    icon: Timer,
-    type: 'number',
-    min: 0,
-    max: 240,
   },
 ]
 
@@ -139,7 +107,7 @@ export function SettingsPage(_props: unknown) {
     <div className="space-y-6">
       <PageHeader
         title="Settings"
-        description="Organization profile and working-time policy used by attendance rules."
+        description="Organization profile and recruitment preferences."
         actions={
           <Button size="sm" className="min-h-9 gap-1.5" onClick={() => void save()} disabled={saving || loading}>
             <Save className="size-4" aria-hidden="true" />
@@ -168,7 +136,7 @@ export function SettingsPage(_props: unknown) {
                 Changes apply immediately and are recorded in the audit trail (SETTING_UPDATED).
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-6 sm:grid-cols-2">
+            <CardContent className="grid gap-6">
               {FIELDS.map((f) => {
                 const Icon = f.icon
                 const updated = updatedAtFor(f.key)
@@ -180,10 +148,8 @@ export function SettingsPage(_props: unknown) {
                     </Label>
                     <Input
                       id={`set-${f.key}`}
-                      type={f.type ?? 'text'}
+                      type="text"
                       value={form[f.key]}
-                      min={f.min}
-                      max={f.max}
                       onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
                       className="max-w-56"
                     />

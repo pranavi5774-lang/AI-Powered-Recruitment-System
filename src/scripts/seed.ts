@@ -1,13 +1,12 @@
 // ============================================================
-// HireSphere AI — Development Seed Script
+// HireSphere AI â€” Development Seed Script
 // ============================================================
 // Creates a complete, clearly-labeled synthetic dataset:
-//   • 7 users (admin, HR, 4 candidates, employee-linked)
-//   • Synthetic PDF resumes generated with pdf-lib, then parsed
+//   • 6 users (admin, HR, 4 candidates)
+//   â€¢ Synthetic PDF resumes generated with pdf-lib, then parsed
 //     through the REAL AI pipeline (unpdf extraction + TF-IDF
 //     matching) so demo scores are genuine, not hardcoded.
-//   • Jobs, applications, employees, attendance, leaves,
-//     performance reviews, notifications, audit logs.
+//   • Jobs, applications, notifications, and audit logs.
 //
 // Run:  bun run src/scripts/seed.ts
 // Re-run is safe (wipes & recreates all data).
@@ -23,8 +22,6 @@ import path from 'path';
 
 const prisma = new PrismaClient();
 const UPLOAD_DIR = path.join(process.cwd(), 'uploads', 'resumes');
-
-const DEMO_PASSWORD = 'Password@123';
 
 // ---------- synthetic resume PDF generation ----------
 
@@ -124,7 +121,7 @@ CERTIFICATIONS
 - Machine Learning Specialization (Coursework)
 
 EDUCATION
-B.E. Computer Engineering, Mumbai University, 2021 — First Class
+B.E. Computer Engineering, Mumbai University, 2021 â€” First Class
 
 PROJECTS
 Resume Screening Engine: TF-IDF + cosine similarity matcher over 5k synthetic resumes with skill-gap report.
@@ -138,7 +135,7 @@ Sales Forecast Dashboard: Pandas ETL with interactive Power BI dashboard for reg
     profile: {
       phone: '+91 99870 44556',
       location: 'Bengaluru, India',
-      headline: 'Frontend Developer — React & UI Engineering',
+      headline: 'Frontend Developer â€” React & UI Engineering',
       summary: 'React developer focused on accessible, responsive interfaces.',
       education: 'B.Tech Information Technology, VIT, 2022',
       experienceYears: 2,
@@ -180,7 +177,7 @@ Accessibility Audit Tool: browser extension flagging common WCAG issues.
     profile: {
       phone: '+91 98111 77889',
       location: 'Pune, India',
-      headline: 'Data Analyst — SQL & Dashboards',
+      headline: 'Data Analyst â€” SQL & Dashboards',
       summary: 'Data analyst with SQL, Power BI and Python pandas experience.',
       education: 'B.Com + PG Diploma in Data Analytics, Symbiosis, 2021',
       experienceYears: 2,
@@ -246,7 +243,7 @@ SKILLS
 Java, Spring Boot, MySQL, HTML/CSS, JavaScript, Git, OOP, Data Structures, SQL
 
 EDUCATION
-B.Sc Computer Science, RTMNU Nagpur, 2024 — 82%
+B.Sc Computer Science, RTMNU Nagpur, 2024 â€” 82%
 `,
   },
   {
@@ -290,15 +287,19 @@ Diploma in Electronics & Communication, C-TECH Institute, 2019
 const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
 
 async function main() {
-  console.log('🌱 Seeding HireSphere AI development database…');
+  const demoPassword = process.env.DEMO_PASSWORD;
+  if (!demoPassword || demoPassword.length < 12) {
+    throw new Error('Set DEMO_PASSWORD to a unique value of at least 12 characters before seeding.');
+  }
+
+  console.log('ðŸŒ± Seeding HireSphere AI development databaseâ€¦');
 
   // wipe in FK-safe order
   await prisma.auditLog.deleteMany();
   await prisma.notification.deleteMany();
-  await prisma.performanceReview.deleteMany();
-  await prisma.leaveBalance.deleteMany();
-  await prisma.leaveRequest.deleteMany();
-  await prisma.attendance.deleteMany();
+
+
+
   await prisma.interview.deleteMany();
   await prisma.resumeAnalysis.deleteMany();
   await prisma.applicationStatusHistory.deleteMany();
@@ -306,14 +307,14 @@ async function main() {
   await prisma.resume.deleteMany();
   await prisma.job.deleteMany();
   await prisma.candidateProfile.deleteMany();
-  await prisma.employee.deleteMany();
+
   await prisma.passwordResetToken.deleteMany();
   await prisma.systemSetting.deleteMany();
-  await prisma.leaveType.deleteMany();
+
   await prisma.department.deleteMany();
   await prisma.user.deleteMany();
 
-  const passwordHash = await hashPassword(DEMO_PASSWORD);
+  const passwordHash = await hashPassword(demoPassword);
 
   // ---------- core staff ----------
   const admin = await prisma.user.create({
@@ -329,13 +330,6 @@ async function main() {
     prisma.department.create({ data: { name: 'Data & Analytics', description: 'BI, analytics and data science' } }),
     prisma.department.create({ data: { name: 'Human Resources', description: 'People operations' } }),
     prisma.department.create({ data: { name: 'Sales', description: 'Business development and sales' } }),
-  ]);
-
-  // ---------- leave types ----------
-  const [annual, sick, casual] = await Promise.all([
-    prisma.leaveType.create({ data: { name: 'Annual Leave', annualQuota: 18, description: 'Planned paid time off' } }),
-    prisma.leaveType.create({ data: { name: 'Sick Leave', annualQuota: 10, description: 'Medical leave' } }),
-    prisma.leaveType.create({ data: { name: 'Casual Leave', annualQuota: 8, description: 'Short personal leave' } }),
   ]);
 
   // ---------- jobs ----------
@@ -362,7 +356,7 @@ async function main() {
 
   const jobFrontend = await prisma.job.create({
     data: {
-      title: 'Frontend Developer — React',
+      title: 'Frontend Developer â€” React',
       description:
         'Craft premium, accessible user interfaces for our HR platform. You will own React + TypeScript components, design-system work with Tailwind CSS, and REST API integration. We care about performance, accessibility and clean component architecture.',
       departmentId: eng.id,
@@ -383,7 +377,7 @@ async function main() {
 
   const jobDataAnalyst = await prisma.job.create({
     data: {
-      title: 'Data Analyst — HR Analytics',
+      title: 'Data Analyst â€” HR Analytics',
       description:
         'Own people-analytics dashboards: SQL reporting, Power BI, Excel automation and light Python. You will partner with HR to model attrition, attendance and recruitment funnel metrics.',
       departmentId: dataDept.id,
@@ -426,7 +420,7 @@ async function main() {
   await prisma.job.create({
     data: {
       title: 'DevOps Engineer',
-      description: 'Draft role — refining Kubernetes requirements before publishing.',
+      description: 'Draft role â€” refining Kubernetes requirements before publishing.',
       departmentId: eng.id,
       location: 'Remote',
       employmentType: 'FULL_TIME',
@@ -456,7 +450,7 @@ async function main() {
   });
 
   // ---------- candidates + synthetic PDF resumes through the REAL pipeline ----------
-  console.log('🧠 Generating synthetic PDF resumes and running the real AI pipeline…');
+  console.log('ðŸ§  Generating synthetic PDF resumes and running the real AI pipelineâ€¦');
 
   const candidateUsers: { user: { id: string; name: string }; profileId: string; resumeId: string; text: string }[] = [];
 
@@ -602,228 +596,19 @@ async function main() {
       applicationId: b1.id,
       scheduledAt: new Date(Date.now() + 3 * 24 * 3600 * 1000 + 3600 * 1000 * 3),
       mode: 'ONSITE',
-      locationOrLink: 'Bengaluru Office — Meeting Room 4',
+      locationOrLink: 'Bengaluru Office â€” Meeting Room 4',
       notes: 'UI task walkthrough',
     },
   });
 
   // recompute per-status scores snapshot in application rows is already set by apply()
 
-  // ---------- hired candidate → employee ----------
-  const hiredApp = await apply(byName('Aarav'), jobFrontend, 26);
-  await advance(hiredApp.id, 'SHORTLISTED', 22);
-  await advance(hiredApp.id, 'INTERVIEW', 19);
-  await advance(hiredApp.id, 'SELECTED', 16);
-  await advance(hiredApp.id, 'HIRED', 15, 'Offer accepted.');
-
-  // ---------- employees ----------
-  const aarav = byName('Aarav');
-  const aaravUser = await prisma.user.findUnique({ where: { email: aarav.user.name ? 'aarav.sharma@example.com' : '' } });
-
-  const employeeSeed = [
-    { code: 'HS-EMP-0001', name: 'Kavya Iyer', email: 'kavya.iyer@hiresphere.ai', dept: eng.id, designation: 'Senior Backend Engineer', joined: 900, userId: undefined as string | undefined, phone: '+91 98450 10101' },
-    { code: 'HS-EMP-0002', name: 'Dev Patel', email: 'dev.patel@hiresphere.ai', dept: eng.id, designation: 'Frontend Engineer', joined: 420, userId: undefined as string | undefined, phone: '+91 98450 20202' },
-    { code: 'HS-EMP-0003', name: 'Meera Joshi', email: 'meera.joshi@hiresphere.ai', dept: hrDept.id, designation: 'HR Generalist', joined: 700, userId: undefined as string | undefined, phone: '+91 98450 30303' },
-    { code: 'HS-EMP-0004', name: 'Sanjay Kumar', email: 'sanjay.kumar@hiresphere.ai', dept: dataDept.id, designation: 'Data Analyst', joined: 260, userId: undefined as string | undefined, phone: '+91 98450 40404' },
-  ];
-
-  const employees: any[] = [];
-  for (const e of employeeSeed) {
-    const emp = await prisma.employee.create({
-      data: {
-        employeeCode: e.code,
-        name: e.name,
-        workEmail: e.email,
-        phone: e.phone,
-        departmentId: e.dept,
-        designation: e.designation,
-        joiningDate: daysAgo(e.joined),
-        status: 'ACTIVE',
-        address: 'Bengaluru, India',
-        createdById: hrUser.id,
-      },
-    });
-    employees.push(emp);
-    for (const lt of [annual, sick, casual]) {
-      await prisma.leaveBalance.create({
-        data: { employeeId: emp.id, leaveTypeId: lt.id, year: new Date().getFullYear(), quota: lt.annualQuota, used: 0 },
-      });
-    }
-  }
-
-  // hired candidate → employee portal account (role upgrade)
-  if (aaravUser) {
-    const empAarav = await prisma.employee.create({
-      data: {
-        employeeCode: 'HS-EMP-0005',
-        userId: aaravUser.id,
-        name: 'Aarav Sharma',
-        workEmail: 'aarav.sharma@hiresphere.ai',
-        phone: '+91 98200 11223',
-        departmentId: eng.id,
-        designation: 'Software Engineer',
-        joiningDate: daysAgo(15),
-        status: 'ON_PROBATION',
-        sourceApplicationId: hiredApp.id,
-        createdById: hrUser.id,
-      },
-    });
-    employees.push(empAarav);
-    for (const lt of [annual, sick, casual]) {
-      await prisma.leaveBalance.create({
-        data: { employeeId: empAarav.id, leaveTypeId: lt.id, year: new Date().getFullYear(), quota: lt.annualQuota, used: 0 },
-      });
-    }
-    await prisma.user.update({ where: { id: aaravUser.id }, data: { role: 'EMPLOYEE' } });
-    console.log('👤 aarav.sharma@example.com upgraded to EMPLOYEE (employee portal demo)');
-  }
-
-  // ---------- attendance (last 14 days, weekdays) ----------
-  const statuses: string[] = ['PRESENT', 'PRESENT', 'LATE', 'PRESENT', 'WFH', 'PRESENT', 'HALF_DAY', 'ABSENT'];
-  for (const emp of employees) {
-    for (let d = 0; d < 14; d++) {
-      const date = daysAgo(d);
-      const dow = date.getUTCDay();
-      if (dow === 0 || dow === 6) continue;
-      const seedIdx = (d + emp.employeeCode.charCodeAt(emp.employeeCode.length - 1)) % statuses.length;
-      const status = d === 0 && emp.employeeCode === 'HS-EMP-0002' ? 'LATE' : statuses[seedIdx];
-      const checkIn = status === 'LATE' ? '10:14' : '09:05';
-      const checkOut = status === 'HALF_DAY' ? '13:30' : '18:20';
-      const workHours = status === 'HALF_DAY' ? 4 : status === 'ABSENT' ? 0 : 8.5;
-      await prisma.attendance.create({
-        data: {
-          employeeId: emp.id,
-          date: new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())),
-          checkIn: status === 'ABSENT' ? null : new Date(`${date.toISOString().slice(0, 10)}T${checkIn}:00Z`),
-          checkOut: status === 'ABSENT' ? null : new Date(`${date.toISOString().slice(0, 10)}T${checkOut}:00Z`),
-          status,
-          workHours,
-          createdById: hrUser.id,
-        },
-      }).catch(() => { /* unique collision skip */ });
-    }
-  }
-
-  // ---------- leave requests ----------
-  const currentYear = new Date().getFullYear();
-  const empForLeave = employees[0];
-  await prisma.leaveRequest.create({
-    data: {
-      employeeId: employees[1].id,
-      leaveTypeId: casual.id,
-      startDate: new Date(`${currentYear}-${String(new Date().getMonth() + 1).padStart(2, '0')}-22T00:00:00Z`),
-      endDate: new Date(`${currentYear}-${String(new Date().getMonth() + 1).padStart(2, '0')}-23T00:00:00Z`),
-      days: 2,
-      reason: 'Family function out of town.',
-      status: 'PENDING',
-    },
-  });
-  await prisma.leaveRequest.create({
-    data: {
-      employeeId: employees[3].id,
-      leaveTypeId: sick.id,
-      startDate: daysAgo(6),
-      endDate: daysAgo(5),
-      days: 2,
-      reason: 'Fever and medical rest advised.',
-      status: 'APPROVED',
-      reviewedById: hrUser.id,
-      reviewedByName: hrUser.name,
-      reviewedAt: daysAgo(5),
-      reviewNote: 'Get well soon.',
-    },
-  });
-  await prisma.leaveBalance.update({
-    where: { employeeId_leaveTypeId_year: { employeeId: employees[3].id, leaveTypeId: sick.id, year: currentYear } },
-    data: { used: 2 },
-  });
-  await prisma.leaveRequest.create({
-    data: {
-      employeeId: empForLeave.id,
-      leaveTypeId: annual.id,
-      startDate: daysAgo(20),
-      endDate: daysAgo(18),
-      days: 3,
-      reason: 'Vacation with family.',
-      status: 'REJECTED',
-      reviewedById: hrUser.id,
-      reviewedByName: hrUser.name,
-      reviewedAt: daysAgo(19),
-      reviewNote: 'Release freeze during quarter close.',
-    },
-  });
-  await prisma.leaveRequest.create({
-    data: {
-      employeeId: empForLeave.id,
-      leaveTypeId: casual.id,
-      startDate: daysAgo(9),
-      endDate: daysAgo(9),
-      days: 1,
-      reason: 'Home maintenance visit.',
-      status: 'APPROVED',
-      reviewedById: hrUser.id,
-      reviewedByName: hrUser.name,
-      reviewedAt: daysAgo(9),
-    },
-  });
-  await prisma.leaveBalance.update({
-    where: { employeeId_leaveTypeId_year: { employeeId: empForLeave.id, leaveTypeId: casual.id, year: currentYear } },
-    data: { used: 1 },
-  });
-
-  // ---------- performance reviews ----------
-  await prisma.performanceReview.createMany({
-    data: [
-      {
-        employeeId: employees[0].id,
-        reviewerId: hrUser.id,
-        reviewerName: hrUser.name,
-        period: `${currentYear}-H1`,
-        reviewDate: daysAgo(60),
-        rating: 5,
-        goals: 'Own payments service refactor; mentor two juniors.',
-        achievements: 'Delivered refactor 2 weeks early; both mentees shipped independent features.',
-        feedback: 'Outstanding ownership and code quality. Ready for architect track discussion.',
-        strengths: 'System design, mentoring',
-        areasToImprove: 'Delegation of on-call duties',
-      },
-      {
-        employeeId: employees[1].id,
-        reviewerId: hrUser.id,
-        reviewerName: hrUser.name,
-        period: `${currentYear}-H1`,
-        reviewDate: daysAgo(55),
-        rating: 4,
-        goals: 'Ship design-system v2; cut bundle size 20%.',
-        achievements: 'Design-system v2 adopted by 4 teams; bundle size down 24%.',
-        feedback: 'Strong execution. Improve PR documentation for smoother reviews.',
-        strengths: 'UI craftsmanship, performance tuning',
-        areasToImprove: 'Written documentation',
-      },
-      {
-        employeeId: employees[3].id,
-        reviewerId: hrUser.id,
-        reviewerName: hrUser.name,
-        period: `${currentYear}-H1`,
-        reviewDate: daysAgo(40),
-        rating: 4,
-        goals: 'Automate weekly HR reports.',
-        achievements: '3 manual reports automated; stakeholder satisfaction up.',
-        feedback: 'Reliable analyst with good SQL instincts.',
-        strengths: 'SQL, stakeholder communication',
-        areasToImprove: 'Python proficiency',
-      },
-    ],
-  });
-
   // ---------- notifications ----------
   await prisma.notification.createMany({
     data: [
-      { userId: aaravUser?.id ?? hrUser.id, title: 'Welcome to the team! 🎉', message: 'Your employee record HS-EMP-0005 is active. Explore your employee portal.', type: 'HR_ACTION', link: '#/employee/dashboard' },
       { userId: hrUser.id, title: 'New application received', message: 'Sneha Kulkarni applied for Software Engineer Intern.', type: 'HR_ACTION', link: '#/hr/applications' },
-      { userId: hrUser.id, title: 'Interview scheduled', message: 'Aarav Sharma — Python Developer round 2 is on the calendar.', type: 'INTERVIEW', link: '#/hr/applications' },
+      { userId: hrUser.id, title: 'Interview scheduled', message: 'Aarav Sharma â€” Python Developer round 2 is on the calendar.', type: 'INTERVIEW', link: '#/hr/applications' },
       { userId: admin.id, title: 'Weekly digest', message: 'Recruitment funnel is healthy: 10 applications across 4 open jobs.', type: 'SYSTEM', link: '#/admin/dashboard' },
-      { userId: hrUser.id, title: 'Leave request pending', message: 'Dev Patel requested 2 days of Casual Leave.', type: 'LEAVE_UPDATE', link: '#/hr/leaves' },
     ],
   });
 
@@ -832,11 +617,9 @@ async function main() {
     data: [
       { actorId: admin.id, actorName: admin.name, actorRole: 'ADMIN', action: 'USER_CREATED', entityType: 'USER', entityId: hrUser.id, details: 'Created HR account for Karan Malhotra', createdAt: daysAgo(35) },
       { actorId: hrUser.id, actorName: hrUser.name, actorRole: 'HR', action: 'JOB_PUBLISHED', entityType: 'JOB', entityId: jobPython.id, details: 'Published "Python Developer (AI Screening Team)"', createdAt: daysAgo(10) },
-      { actorId: hrUser.id, actorName: hrUser.name, actorRole: 'HR', action: 'JOB_PUBLISHED', entityType: 'JOB', entityId: jobFrontend.id, details: 'Published "Frontend Developer — React"', createdAt: daysAgo(6) },
-      { actorId: hrUser.id, actorName: hrUser.name, actorRole: 'HR', action: 'APPLICATION_STATUS_CHANGED', entityType: 'APPLICATION', entityId: a1.id, details: 'APPLIED → SHORTLISTED', createdAt: daysAgo(6) },
+      { actorId: hrUser.id, actorName: hrUser.name, actorRole: 'HR', action: 'JOB_PUBLISHED', entityType: 'JOB', entityId: jobFrontend.id, details: 'Published "Frontend Developer â€” React"', createdAt: daysAgo(6) },
+      { actorId: hrUser.id, actorName: hrUser.name, actorRole: 'HR', action: 'APPLICATION_STATUS_CHANGED', entityType: 'APPLICATION', entityId: a1.id, details: 'APPLIED â†’ SHORTLISTED', createdAt: daysAgo(6) },
       { actorId: hrUser.id, actorName: hrUser.name, actorRole: 'HR', action: 'AI_ANALYSIS_RUN', entityType: 'APPLICATION', entityId: a1.id, details: 'tfidf-cosine-v1.0 re-analysis', createdAt: daysAgo(5) },
-      { actorId: hrUser.id, actorName: hrUser.name, actorRole: 'HR', action: 'EMPLOYEE_CREATED_FROM_HIRE', entityType: 'EMPLOYEE', entityId: 'seed', details: 'Aarav Sharma hired via application → HS-EMP-0005', createdAt: daysAgo(15) },
-      { actorId: hrUser.id, actorName: hrUser.name, actorRole: 'HR', action: 'LEAVE_DECISION', entityType: 'LEAVE', entityId: 'seed', details: 'Approved sick leave for Sanjay Kumar', createdAt: daysAgo(5) },
       { actorId: admin.id, actorName: admin.name, actorRole: 'ADMIN', action: 'REPORT_EXPORTED', entityType: 'SYSTEM', entityId: null, details: 'Exported recruitment report (CSV)', createdAt: daysAgo(2) },
     ],
   });
@@ -844,16 +627,12 @@ async function main() {
   await prisma.systemSetting.createMany({
     data: [
       { key: 'org_name', value: 'HireSphere Technologies (Demo)' },
-      { key: 'work_start', value: '09:00' },
-      { key: 'work_end', value: '18:00' },
-      { key: 'late_after_minutes', value: '15' },
     ],
   });
 
-  console.log('\n✅ Seed complete. Demo accounts (password for all: %s):', DEMO_PASSWORD);
+  console.log('\nSeed complete. Use the locally configured DEMO_PASSWORD for sign-in.');
   console.log('   ADMIN     admin@hiresphere.ai');
   console.log('   HR        hr@hiresphere.ai');
-  console.log('   EMPLOYEE  aarav.sharma@example.com (upgraded from hired candidate)');
   console.log('   CANDIDATE priya.nair@example.com / rohan.mehta@example.com / sneha.kulkarni@example.com');
 }
 

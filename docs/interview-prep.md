@@ -16,21 +16,15 @@ A: Constraint of the preview environment (one exposed page) plus instant SPA nav
 A: Resource-oriented paths (`/api/jobs`, `/api/applications/:id/status`), correct verbs and status codes (201 creates, 409 conflicts like duplicate application, 422 validation, 429 rate-limit), a consistent JSON envelope `{ok, data|error:{code,message}}`, pagination/sort/search conventions on collections, and stateless auth via a signed cookie.
 
 **Q: How do you prevent a candidate from seeing someone else's application?**
-A: Two layers: `requireAuth([CANDIDATE])` verifies identity and role, then the handler filters/loads by the session user's candidate profile — the WHERE clause includes ownership, so another ID simply 404s/403s. Same pattern for employee self-scoping.
+A: Two layers: `requireAuth([CANDIDATE])` verifies identity and role, then the handler filters/loads by the session user's candidate profile — the WHERE clause includes ownership, so another ID simply 404s/403s.
 
 ## 3. Database design
 
 **Q: How did you prevent duplicate job applications?**
 A: At the database level — a composite UNIQUE constraint on `(jobId, candidateId)` in `Application`, plus a friendly 409 in the API. Code-level checks alone are race-prone; the DB is the final arbiter.
 
-**Q: How is the hire→employee conversion kept idempotent?**
-A: `Employee.sourceApplicationId` is unique. The conversion endpoint returns the existing employee (`alreadyCreated: true`) instead of creating a duplicate when HR retries.
-
 **Q: Why denormalize actor name/role into history and audit rows?**
 A: Those are historical records — they must survive user deletion. The FK keeps referential integrity where the relation is "live" (e.g. application→job), while actor snapshots preserve history.
-
-**Q: Explain the attendance uniqueness rule.**
-A: UNIQUE `(employeeId, date)` — one row per person per day. Corrections PATCH the same row and record who changed it; the API returns 409 `DUPLICATE_ATTENDANCE` otherwise.
 
 ## 4. Authentication & security
 
@@ -71,8 +65,8 @@ A: Sentence embeddings (local MiniLM-style model) for semantic similarity blende
 
 ## 6. Software testing
 
-**Q: How did you test without a committed test suite?**
-A: Reproducible scripted verification: a 12-scenario curl suite for the API (including 401/403 negatives, duplicates, transitions, CSV headers) and headless-browser E2E across all four roles (16 flows). It's documented in docs/testing.md. Honest gap: not packaged as Vitest/Playwright CI yet — that's the first thing I'd add next.
+**Q: How did you test the project?**
+A: Vitest unit/component tests cover the AI scoring pipeline, authentication, representative API validation, PDF parsing, utilities, and UI components. A Playwright smoke test checks the public landing page. Authenticated browser workflows remain future work; see docs/testing.md.
 
 **Q: Give an example of a bug your testing caught.**
 A: The screening screen crashed with `certifications.join is not a function` — extraction returns a string section, the frontend assumed an array. Fixed the contract + render. Also a skill-dictionary false positive: alias "tf" made "TF-IDF" match TensorFlow; removed the alias and re-seeded.
@@ -85,9 +79,9 @@ A: Node standalone build behind Nginx with HTTPS, pm2, managed MySQL (`prisma mi
 ## 8. Individual contribution (be ready to demo)
 
 - Database: 17-table schema, FKs, uniques, indexes — explain any of them live.
-- Backend: 49 route files, one middleware-style helper set, transactions on multi-writes.
+- Backend: recruitment and administration route handlers, shared auth/validation helpers, and transactions on multi-write operations.
 - AI engine: written from scratch — walk through `tfidf.ts` line by line.
 - Frontend: design system, role-based shells, dashboards, screening workspace.
 - Testing/deploy/docs: everything in `docs/`.
 
-**Demo script (5 min):** login as HR → open job → ranking (genuine scores) → open top candidate → show evidence + formula → move to Interview → login as candidate (new tab) → show status + notification → back to HR → hire → create employee → login as that employee → attendance/leave.
+**Demo script (5 min):** login as HR → open job → ranking (genuine scores) → open top candidate → show evidence + formula → move to Interview → login as candidate (new tab) → show status + notification → return to HR and advance the candidate to a final hiring decision.

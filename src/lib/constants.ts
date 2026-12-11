@@ -3,7 +3,7 @@
 // Status fields are validated here (SQLite has no native enums).
 // ============================================================
 
-export const ROLES = ['ADMIN', 'HR', 'CANDIDATE', 'EMPLOYEE'] as const;
+export const ROLES = ['ADMIN', 'HR', 'CANDIDATE'] as const;
 export type Role = (typeof ROLES)[number];
 
 export const USER_STATUS = ['ACTIVE', 'SUSPENDED'] as const;
@@ -37,26 +37,16 @@ export const APPLICATION_TRANSITIONS: Record<string, string[]> = {
   WITHDRAWN: ['APPLIED'], // resubmission path
 };
 
-export const EMPLOYEE_STATUS = ['ACTIVE', 'ON_PROBATION', 'ON_LEAVE', 'RESIGNED', 'TERMINATED'] as const;
-
-export const ATTENDANCE_STATUSES = ['PRESENT', 'ABSENT', 'LATE', 'HALF_DAY', 'LEAVE', 'WFH', 'HOLIDAY'] as const;
-
-export const LEAVE_STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'] as const;
-
 export const INTERVIEW_STATUSES = ['SCHEDULED', 'COMPLETED', 'CANCELLED'] as const;
 
 export const INTERVIEW_MODES = ['ONLINE', 'ONSITE', 'PHONE'] as const;
 
-export const NOTIFICATION_TYPES = ['APPLICATION_UPDATE', 'LEAVE_UPDATE', 'INTERVIEW', 'HR_ACTION', 'SYSTEM'] as const;
+export const NOTIFICATION_TYPES = ['APPLICATION_UPDATE', 'INTERVIEW', 'HR_ACTION', 'SYSTEM'] as const;
 
 export const AUDIT_ENTITY_TYPES = [
   'USER',
   'JOB',
   'APPLICATION',
-  'EMPLOYEE',
-  'ATTENDANCE',
-  'LEAVE',
-  'PERFORMANCE',
   'AUTH',
   'SYSTEM',
   'RESUME',
@@ -108,17 +98,6 @@ export const LABELS: Record<string, string> = {
   INTERNSHIP: 'Internship',
   ACTIVE: 'Active',
   SUSPENDED: 'Suspended',
-  ON_PROBATION: 'On Probation',
-  ON_LEAVE: 'On Leave',
-  RESIGNED: 'Resigned',
-  TERMINATED: 'Terminated',
-  PRESENT: 'Present',
-  ABSENT: 'Absent',
-  LATE: 'Late',
-  HALF_DAY: 'Half Day',
-  LEAVE: 'Leave',
-  WFH: 'Work From Home',
-  HOLIDAY: 'Holiday',
   PENDING: 'Pending',
   APPROVED: 'Approved',
   CANCELLED: 'Cancelled',
@@ -130,7 +109,6 @@ export const LABELS: Record<string, string> = {
   ADMIN: 'Admin',
   HR: 'HR',
   CANDIDATE: 'Candidate',
-  EMPLOYEE: 'Employee',
   SUCCESS: 'Success',
   FAILED: 'Failed',
 };

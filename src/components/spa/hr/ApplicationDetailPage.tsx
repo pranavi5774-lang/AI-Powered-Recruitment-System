@@ -9,7 +9,6 @@
 //   - Status transitions      PATCH /api/applications/:id/status
 //   - HR notes                PATCH /api/applications/:id/notes
 //   - Schedule interview      POST /api/applications/:id/interviews
-//   - Create employee record  POST /api/employees/hire/:id (idempotent)
 // ============================================================
 
 import * as React from 'react'
@@ -34,7 +33,6 @@ import {
   RefreshCw,
   Save,
   Sparkles,
-  UserPlus,
   Users,
   XCircle,
 } from 'lucide-react'
@@ -60,8 +58,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
-import { formatDate, formatDateTime, formatMoneyINR, formatSalaryRange, label, initialsOf } from '@/components/spa/shared/formatters'
-import { useRouter } from '@/lib/router'
+import { formatDate, formatDateTime, formatSalaryRange, label, initialsOf } from '@/components/spa/shared/formatters'
 import { cn } from '@/lib/utils'
 
 type MatchedSkill = { skill: string; alias?: string; evidence?: string; required?: boolean }
@@ -182,8 +179,6 @@ type AppDetail = {
   }[]
 }
 
-type Department = { id: string; name: string }
-
 const HISTORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   APPLIED: CircleDot,
   UNDER_REVIEW: Clock,
@@ -196,7 +191,6 @@ const HISTORY_ICONS: Record<string, React.ComponentType<{ className?: string }>>
 }
 
 export function ApplicationDetailPage({ params }: { params: Record<string, string> }) {
-  const router = useRouter()
   const reduce = useReducedMotion()
   const [app, setApp] = React.useState<AppDetail | null>(null)
   const [loading, setLoading] = React.useState(true)
@@ -212,11 +206,6 @@ export function ApplicationDetailPage({ params }: { params: Record<string, strin
   // interview dialog
   const [ivOpen, setIvOpen] = React.useState(false)
   const [ivForm, setIvForm] = React.useState({ scheduledAt: '', mode: 'ONSITE', locationOrLink: '', notes: '' })
-
-  // hire dialog
-  const [hireOpen, setHireOpen] = React.useState(false)
-  const [departments, setDepartments] = React.useState<Department[]>([])
-  const [hireForm, setHireForm] = React.useState({ designation: '', departmentId: 'NONE', joiningDate: '', workEmail: '' })
 
   const load = React.useCallback(async () => {
     setLoading(true)
@@ -359,56 +348,6 @@ export function ApplicationDetailPage({ params }: { params: Record<string, strin
       void load()
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Could not schedule the interview')
-    } finally {
-      setBusy(null)
-    }
-  }
-
-  const openHireDialog = async () => {
-    if (!app) return
-    setHireForm({
-      designation: app.job.title,
-      departmentId: app.job.department?.id ?? 'NONE',
-      joiningDate: new Date().toISOString().slice(0, 10),
-      workEmail: app.candidate.email,
-    })
-    if (departments.length === 0) {
-      try {
-        const data = await get<{ items: Department[] }>('/api/departments')
-        setDepartments(data.items)
-      } catch {
-        // optional select
-      }
-    }
-    setHireOpen(true)
-  }
-
-  const createEmployee = async () => {
-    if (!app) return
-    if (!hireForm.designation.trim()) {
-      toast.error('Designation is required.')
-      return
-    }
-    setBusy('hire')
-    try {
-      const resp = await post<{ alreadyCreated: boolean; employee: { id: string; employeeCode: string; name: string } }>(
-        `/api/employees/hire/${app.id}`,
-        {
-          designation: hireForm.designation.trim(),
-          departmentId: hireForm.departmentId !== 'NONE' ? hireForm.departmentId : undefined,
-          joiningDate: hireForm.joiningDate || undefined,
-          workEmail: hireForm.workEmail.trim() || undefined,
-        },
-      )
-      if (resp.alreadyCreated) {
-        toast.info(`Employee record already exists (${resp.employee.employeeCode}).`)
-      } else {
-        toast.success(`Employee record created: ${resp.employee.employeeCode}. Portal access granted.`)
-      }
-      setHireOpen(false)
-      router.navigate(`#/hr/employees/${resp.employee.id}`)
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Could not create the employee record')
     } finally {
       setBusy(null)
     }
@@ -923,23 +862,6 @@ export function ApplicationDetailPage({ params }: { params: Record<string, strin
                 )}
               </div>
 
-              {/* Hire CTA */}
-              {app.status === 'HIRED' ? (
-                <div className="rounded-lg border border-[color-mix(in_oklch,var(--success)_35%,transparent)] bg-[color-mix(in_oklch,var(--success)_10%,transparent)] p-4">
-                  <p className="flex items-center gap-2 text-sm font-medium text-[var(--success)]">
-                    <CheckCircle2 className="size-4" aria-hidden="true" />
-                    Candidate hired
-                  </p>
-                  <p className="mt-1 text-xs text-foreground/80">
-                    Create the employee record to provision portal access, leave balances and attendance tracking. This
-                    action is idempotent — it is safe to click again.
-                  </p>
-                  <Button size="sm" className="mt-3 min-h-9 gap-1.5" onClick={() => void openHireDialog()}>
-                    <UserPlus className="size-4" aria-hidden="true" />
-                    Create Employee Record
-                  </Button>
-                </div>
-              ) : null}
             </CardContent>
           </Card>
         </div>
@@ -1210,78 +1132,6 @@ export function ApplicationDetailPage({ params }: { params: Record<string, strin
         </DialogContent>
       </Dialog>
 
-      {/* ---- Hire dialog ---- */}
-      <Dialog open={hireOpen} onOpenChange={setHireOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Create employee record</DialogTitle>
-            <DialogDescription>
-              Converts {app.candidate.name} into an employee: generates an employee code, creates this year's leave
-              balances and upgrades their login to the employee portal.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-2">
-            <div className="grid gap-2">
-              <Label htmlFor="h-desig">Designation *</Label>
-              <Input
-                id="h-desig"
-                value={hireForm.designation}
-                onChange={(e) => setHireForm({ ...hireForm, designation: e.target.value })}
-                placeholder="e.g. Frontend Engineer"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="h-dept">Department</Label>
-              <Select value={hireForm.departmentId} onValueChange={(v) => setHireForm({ ...hireForm, departmentId: v })}>
-                <SelectTrigger id="h-dept" aria-label="Department">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="NONE">No department</SelectItem>
-                  {departments.map((d) => (
-                    <SelectItem key={d.id} value={d.id}>
-                      {d.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
-                <Label htmlFor="h-date">Joining date</Label>
-                <Input
-                  id="h-date"
-                  type="date"
-                  value={hireForm.joiningDate}
-                  onChange={(e) => setHireForm({ ...hireForm, joiningDate: e.target.value })}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="h-email">Work email</Label>
-                <Input
-                  id="h-email"
-                  type="email"
-                  value={hireForm.workEmail}
-                  onChange={(e) => setHireForm({ ...hireForm, workEmail: e.target.value })}
-                />
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Salary band from the job ({formatMoneyINR(app.job.salaryMin)} – {formatMoneyINR(app.job.salaryMax)}) is
-              reference only — formal compensation is handled in the offer letter.
-            </p>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setHireOpen(false)} className="min-h-9">
-              Cancel
-            </Button>
-            <Button onClick={() => void createEmployee()} disabled={busy === 'hire'} className="min-h-9 gap-1.5">
-              <UserPlus className="size-4" aria-hidden="true" />
-              {busy === 'hire' ? 'Creating…' : 'Create record'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }

@@ -49,10 +49,11 @@ const TOOLTIP_STYLE: React.CSSProperties = {
   boxShadow: '0 10px 30px -10px oklch(0 0 0 / 0.5)',
 }
 
+const TREND_DATE_FORMATTER = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
+
 export type FunnelDatum = { stage: string; label: string; count: number }
 export type TrendDatum = { date: string; count: number }
 export type SliceDatum = { name: string; count: number }
-export type AttendanceDatum = { status: string; label: string; count: number }
 export type ScatterDatum = { tfidf: number; skill: number; final: number; candidate: string }
 
 function ChartShell({
@@ -65,11 +66,13 @@ function ChartShell({
   height?: number
 }) {
   return (
-    <div className="w-full" style={{ height }}>
-      {title ? <p className="mb-3 text-sm font-medium">{title}</p> : null}
-      <ResponsiveContainer width="100%" height="100%">
-        {children as React.ReactElement}
-      </ResponsiveContainer>
+    <div className="flex w-full flex-col" style={{ height }}>
+      {title ? <p className="mb-3 shrink-0 text-sm font-medium">{title}</p> : null}
+      <div className="min-h-0 flex-1">
+        <ResponsiveContainer width="100%" height="100%">
+          {children as React.ReactElement}
+        </ResponsiveContainer>
+      </div>
     </div>
   )
 }
@@ -135,9 +138,21 @@ export function TrendAreaChart({
           </linearGradient>
         </defs>
         <CartesianGrid vertical={false} stroke={GRID_STROKE} />
-        <XAxis dataKey="date" tick={AXIS_STYLE} axisLine={false} tickLine={false} minTickGap={24} />
-        <YAxis tick={AXIS_STYLE} axisLine={false} tickLine={false} allowDecimals={false} />
-        <Tooltip contentStyle={TOOLTIP_STYLE} />
+        <XAxis
+          dataKey="date"
+          tick={AXIS_STYLE}
+          tickFormatter={(value: string) => TREND_DATE_FORMATTER.format(new Date(`${value}T00:00:00`))}
+          axisLine={false}
+          tickLine={false}
+          minTickGap={24}
+          interval="preserveStartEnd"
+        />
+        <YAxis tick={AXIS_STYLE} axisLine={false} tickLine={false} allowDecimals={false} domain={[0, 'auto']} />
+        <Tooltip
+          contentStyle={TOOLTIP_STYLE}
+          labelFormatter={(value) => TREND_DATE_FORMATTER.format(new Date(`${value}T00:00:00`))}
+          formatter={(value) => [`${value} applications`, valueName]}
+        />
         <Area
           type="monotone"
           dataKey="count"
@@ -152,68 +167,6 @@ export function TrendAreaChart({
   )
 }
 
-/** Donut pie — employees per department. */
-export function DepartmentPieChart({
-  data,
-  title = 'Department distribution',
-  height,
-}: {
-  data: SliceDatum[]
-  title?: string
-  height?: number
-}) {
-  const reduce = useReducedMotion()
-  return (
-    <ChartShell title={title} height={height}>
-      <PieChart>
-        <Tooltip contentStyle={TOOLTIP_STYLE} />
-        <Legend wrapperStyle={{ fontSize: 12 }} />
-        <Pie
-          data={data}
-          dataKey="count"
-          nameKey="name"
-          innerRadius="55%"
-          outerRadius="82%"
-          paddingAngle={3}
-          strokeWidth={0}
-          animationDuration={reduce ? 0 : 700}
-        >
-          {data.map((entry, i) => (
-            <Cell key={entry.name} fill={PALETTE[i % PALETTE.length]} />
-          ))}
-        </Pie>
-      </PieChart>
-    </ChartShell>
-  )
-}
-
-/** Vertical bars — today's attendance overview. */
-export function AttendanceBarChart({
-  data,
-  title = "Today's attendance",
-  height,
-}: {
-  data: AttendanceDatum[]
-  title?: string
-  height?: number
-}) {
-  const reduce = useReducedMotion()
-  return (
-    <ChartShell title={title} height={height}>
-      <BarChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-        <CartesianGrid vertical={false} stroke={GRID_STROKE} />
-        <XAxis dataKey="label" tick={AXIS_STYLE} axisLine={false} tickLine={false} interval={0} />
-        <YAxis tick={AXIS_STYLE} axisLine={false} tickLine={false} allowDecimals={false} />
-        <Tooltip cursor={{ fill: GRID_STROKE }} contentStyle={TOOLTIP_STYLE} />
-        <Bar dataKey="count" name="Employees" radius={[8, 8, 0, 0]} barSize={28} animationDuration={reduce ? 0 : 700}>
-          {data.map((entry, i) => (
-            <Cell key={entry.status} fill={PALETTE[i % PALETTE.length]} />
-          ))}
-        </Bar>
-      </BarChart>
-    </ChartShell>
-  )
-}
 
 /** Scatter — TF-IDF vs skill score, bubble size/color by final score. */
 export function ScoreScatterChart({

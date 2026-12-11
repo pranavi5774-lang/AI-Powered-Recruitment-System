@@ -31,14 +31,14 @@ type UserRow = {
   id: string
   email: string
   name: string
-  role: 'ADMIN' | 'HR' | 'CANDIDATE' | 'EMPLOYEE'
+  role: 'ADMIN' | 'HR' | 'CANDIDATE'
   status: 'ACTIVE' | 'SUSPENDED'
   phone: string | null
   lastLoginAt: string | null
   createdAt: string
 }
 
-const ROLE_OPTIONS = ['ALL', 'ADMIN', 'HR', 'CANDIDATE', 'EMPLOYEE'] as const
+const ROLE_OPTIONS = ['ALL', 'ADMIN', 'HR', 'CANDIDATE'] as const
 const STATUS_OPTIONS = ['ALL', 'ACTIVE', 'SUSPENDED'] as const
 const CREATE_ROLES = ['HR', 'ADMIN'] as const
 
@@ -282,7 +282,7 @@ export function UsersPage(_props: unknown) {
     <div className="space-y-6">
       <PageHeader
         title="User Management"
-        description="Staff accounts, roles and access. Candidate and employee logins are managed automatically."
+        description="Staff accounts, roles and access. Candidate logins are managed automatically."
         actions={
           <Button size="sm" className="min-h-9 gap-1.5" onClick={openCreate}>
             <UserPlus className="size-4" aria-hidden="true" />
@@ -500,7 +500,7 @@ export function UsersPage(_props: unknown) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {(['ADMIN', 'HR', 'CANDIDATE', 'EMPLOYEE'] as const).map((r) => (
+                  {(['ADMIN', 'HR', 'CANDIDATE'] as const).map((r) => (
                     <SelectItem key={r} value={r}>
                       {label(r)}
                     </SelectItem>

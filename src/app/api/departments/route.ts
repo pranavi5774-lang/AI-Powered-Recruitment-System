@@ -1,4 +1,4 @@
-// GET  /api/departments — list departments with employee/job counts (any authenticated)
+// GET  /api/departments — list departments with job counts (any authenticated)
 // POST /api/departments — create department (HR/ADMIN)
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +18,7 @@ export const GET = handler(async (req) => {
       orderBy: { name: p.sortDir === 'desc' ? 'desc' : 'asc' },
       skip: p.skip,
       take: p.take,
-      include: { _count: { select: { employees: true, jobs: true } } },
+      include: { _count: { select: { jobs: true } } },
     }),
     db.department.count({ where }),
   ]);
@@ -39,7 +39,7 @@ export const POST = handler(async (req) => {
 
   const department = await db.department.create({
     data: { name: body.name, description: body.description ?? null },
-    include: { _count: { select: { employees: true, jobs: true } } },
+    include: { _count: { select: { jobs: true } } },
   });
 
   await logAudit({

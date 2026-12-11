@@ -1,4 +1,4 @@
-// GET /api/dashboard/stats — headline recruitment + workforce metrics (HR/ADMIN)
+// GET /api/dashboard/stats — headline recruitment metrics (HR/ADMIN)
 
 export const dynamic = 'force-dynamic';
 
@@ -10,34 +10,34 @@ export const GET = handler(async (req) => {
 
   const now = new Date();
   const [
-    totalEmployees,
+    totalJobs,
     activeJobs,
     totalCandidates,
     totalApplications,
+    pendingApplications,
     shortlisted,
     interviewsScheduled,
     hired,
-    pendingLeaves,
   ] = await Promise.all([
-    db.employee.count(),
+    db.job.count(),
     db.job.count({ where: { status: 'OPEN' } }),
     db.user.count({ where: { role: 'CANDIDATE' } }),
     db.application.count(),
+    db.application.count({ where: { status: { in: ['APPLIED', 'UNDER_REVIEW'] } } }),
     db.application.count({ where: { status: 'SHORTLISTED' } }),
     db.interview.count({ where: { status: 'SCHEDULED', scheduledAt: { gte: now } } }),
     db.application.count({ where: { status: 'HIRED' } }),
-    db.leaveRequest.count({ where: { status: 'PENDING' } }),
   ]);
 
   return ok({
-    totalEmployees,
+    totalJobs,
     activeJobs,
     totalCandidates,
     totalApplications,
+    pendingApplications,
     shortlisted,
     interviewsScheduled,
     hired,
-    pendingLeaves,
     generatedAt: now.toISOString(),
   });
 });

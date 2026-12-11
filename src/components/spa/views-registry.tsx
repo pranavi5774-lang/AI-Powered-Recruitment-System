@@ -42,24 +42,14 @@ import { JobDetailPage } from '@/components/spa/hr/JobDetailPage'
 import { ApplicationsPage } from '@/components/spa/hr/ApplicationsPage'
 import { ApplicationDetailPage } from '@/components/spa/hr/ApplicationDetailPage'
 import { CandidateRankingPage } from '@/components/spa/hr/CandidateRankingPage'
-import { EmployeesPage } from '@/components/spa/hr/EmployeesPage'
-import { EmployeeDetailPage } from '@/components/spa/hr/EmployeeDetailPage'
-import { AttendancePage } from '@/components/spa/hr/AttendancePage'
-import { LeavesPage } from '@/components/spa/hr/LeavesPage'
-import { PerformancePage } from '@/components/spa/hr/PerformancePage'
 import { ReportsPage } from '@/components/spa/hr/ReportsPage'
+import { ProfileSettingsPage } from '@/components/spa/hr/ProfileSettingsPage'
 
 import { CandidateDashboard } from '@/components/spa/candidate/CandidateDashboard'
 import { BrowseJobsPage } from '@/components/spa/candidate/BrowseJobsPage'
 import { PublicJobDetailPage } from '@/components/spa/candidate/PublicJobDetailPage'
 import { MyApplicationsPage } from '@/components/spa/candidate/MyApplicationsPage'
 import { ProfilePage } from '@/components/spa/candidate/ProfilePage'
-
-import { EmployeeDashboard } from '@/components/spa/employee/EmployeeDashboard'
-import { MyProfilePage } from '@/components/spa/employee/MyProfilePage'
-import { MyAttendancePage } from '@/components/spa/employee/MyAttendancePage'
-import { MyLeavesPage } from '@/components/spa/employee/MyLeavesPage'
-import { MyPerformancePage } from '@/components/spa/employee/MyPerformancePage'
 
 export const AUTHED_ROUTES: RouteEntry[] = [
   // ---- ADMIN ----
@@ -78,12 +68,8 @@ export const AUTHED_ROUTES: RouteEntry[] = [
   { pattern: '/hr/jobs', component: JobsPage },
   { pattern: '/hr/applications/:id', component: ApplicationDetailPage },
   { pattern: '/hr/applications', component: ApplicationsPage },
-  { pattern: '/hr/employees/:id', component: EmployeeDetailPage },
-  { pattern: '/hr/employees', component: EmployeesPage },
-  { pattern: '/hr/attendance', component: AttendancePage },
-  { pattern: '/hr/leaves', component: LeavesPage },
-  { pattern: '/hr/performance', component: PerformancePage },
   { pattern: '/hr/reports', component: ReportsPage },
+  { pattern: '/hr/profile', component: ProfileSettingsPage },
 
   // ---- CANDIDATE ----
   { pattern: '/portal/dashboard', component: CandidateDashboard },
@@ -91,13 +77,6 @@ export const AUTHED_ROUTES: RouteEntry[] = [
   { pattern: '/portal/jobs', component: BrowseJobsPage },
   { pattern: '/portal/applications', component: MyApplicationsPage },
   { pattern: '/portal/profile', component: ProfilePage },
-
-  // ---- EMPLOYEE ----
-  { pattern: '/employee/dashboard', component: EmployeeDashboard },
-  { pattern: '/employee/profile', component: MyProfilePage },
-  { pattern: '/employee/attendance', component: MyAttendancePage },
-  { pattern: '/employee/leaves', component: MyLeavesPage },
-  { pattern: '/employee/performance', component: MyPerformancePage },
 ]
 
 /** Resolve the view for parsed router path segments, or null. */

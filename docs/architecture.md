@@ -12,7 +12,7 @@ Presentation (SPA)  →  Application/API (route handlers)  →  Domain services 
 - State:
   - **Server state** — fetched per view through `src/lib/api-client.ts` (`get/post/patch/del` unwrap the `{ok,data}` envelope and throw typed `ApiError`).
   - **Client state** — zustand stores: router, auth (`src/lib/store.ts`), confirm-dialog host.
-- Role guards are applied in the root view (`src/app/page.tsx`): `/admin/*` → ADMIN, `/hr/*` → HR|ADMIN, `/portal/*` → CANDIDATE, `/employee/*` → EMPLOYEE. Guards are UX only; the backend re-checks everything.
+- Role guards are applied in the root view (`src/app/page.tsx`): `/admin/*` → ADMIN, `/hr/*` → HR|ADMIN, `/portal/*` → CANDIDATE. Guards are UX only; the backend re-checks everything.
 
 ### Application/API — Next.js Route Handlers
 - Mirrors the classic "Flask blueprints" layout: one folder per resource under `src/app/api/**/route.ts` (49 route files).
@@ -81,7 +81,7 @@ Scores use deterministic text/skill evidence and are stored with their weights, 
 ```
 src/
   app/page.tsx                  # SPA root: auth bootstrap + role-guarded router switch
-  app/api/**/route.ts           # 49 REST endpoints
+  app/api/**/route.ts           # Recruitment and administration endpoints
   lib/  router · api-client · store · auth · api helpers · constants
         ai/ (preprocessing, dictionary, tfidf, matcher, pdf, analyze-service)
         serialize · datetime · storage
@@ -93,10 +93,8 @@ src/
     auth/      Login · Register · ForgotPassword · ResetPassword
     admin/     Dashboard · Users · AuditLogs · OrgReports · Settings
     hr/        Dashboard · Jobs · JobForm · JobDetail · Applications ·
-               ApplicationDetail (AI screening) · CandidateRanking · Employees ·
-               EmployeeDetail · Attendance · Leaves · Performance · Reports
+               ApplicationDetail (AI screening) · CandidateRanking · Reports · Profile
     candidate/ Dashboard · BrowseJobs · PublicJobDetail · MyApplications · Profile
-    employee/  Dashboard · MyProfile · MyAttendance · MyLeaves · MyPerformance
 ```
 
 ## 5. Key design decisions & trade-offs

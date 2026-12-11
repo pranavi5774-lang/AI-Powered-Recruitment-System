@@ -57,7 +57,7 @@ export function Login() {
   return (
     <AuthShell
       title="Welcome back"
-      subtitle="Sign in to your HireSphere AI account."
+      subtitle="Candidates, HR, and Admin sign in here and are routed to their role-based dashboard."
       footer={
         <>
           New here?{' '}
@@ -112,15 +112,18 @@ export function Login() {
         </Button>
       </form>
 
+      <p className="mt-4 text-center text-xs text-muted-foreground">
+        HR / Recruiter accounts are provisioned by an administrator.
+      </p>
+
       {process.env.NODE_ENV !== 'production' ? (
         <div className="mt-6 rounded-lg border border-dashed border-primary/40 bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
-          <p className="font-medium text-foreground">Demo accounts (dev seed)</p>
+          <p className="font-medium text-foreground">Local demo accounts</p>
           <p className="mt-1">
-            <code className="text-primary">hr@hiresphere.ai</code> / <code className="text-primary">Password@123</code>
+            HR: <code className="text-primary">hr@hiresphere.ai</code>
           </p>
           <p className="mt-1">
-            Also seeded: admin@hiresphere.ai (Admin), priya.nair@ / rohan.mehta@ / sneha.kulkarni@example.com
-            (Candidates), aarav.sharma@example.com (Employee) — all with the same password.
+            Set a unique <code>DEMO_PASSWORD</code> in your local environment before seeding, then use it to sign in.
           </p>
         </div>
       ) : null}

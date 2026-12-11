@@ -12,7 +12,6 @@
 //   Authed:      #/admin/*   (ADMIN)
 //                #/hr/*      (HR | ADMIN)
 //                #/portal/*  (CANDIDATE)
-//                #/employee/*(EMPLOYEE)
 //                #/dashboard → role dashboard redirect
 // Wrong role or unknown route → redirect to the user's own
 // dashboard; guests hitting protected views → #/login.

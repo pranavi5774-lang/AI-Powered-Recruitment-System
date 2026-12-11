@@ -1,7 +1,6 @@
 // ============================================================
 // HireSphere AI — Date/time helpers
-// Date-only values (attendance dates, leave ranges, joining
-// dates) are always anchored at UTC midnight for consistency.
+// Date-only values are anchored at UTC midnight for consistency.
 // ============================================================
 
 /** Strip time: today (or any date) at UTC midnight. */
@@ -21,7 +20,10 @@ export function parseFlexibleDate(value: string): Date {
 
 export function isValidDateString(value: string): boolean {
   const v = value.trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return true;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    const date = new Date(`${v}T00:00:00.000Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === v;
+  }
   return !Number.isNaN(new Date(v).getTime());
 }
 

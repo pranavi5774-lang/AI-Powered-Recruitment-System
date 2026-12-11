@@ -44,10 +44,6 @@ export type ReportEnvelope = {
 export const REPORT_TYPES = [
   { key: 'recruitment', label: 'Recruitment' },
   { key: 'pipeline', label: 'Pipeline' },
-  { key: 'employees', label: 'Employees' },
-  { key: 'attendance', label: 'Attendance' },
-  { key: 'leaves', label: 'Leaves' },
-  { key: 'performance', label: 'Performance' },
   { key: 'screening', label: 'AI Screening' },
 ] as const
 
@@ -95,7 +91,6 @@ export function ReportsView({ title, description }: { title: string; description
   const [type, setType] = React.useState<ReportTypeKey>('recruitment')
   const [from, setFrom] = React.useState('')
   const [to, setTo] = React.useState('')
-  const [month, setMonth] = React.useState(() => new Date().toISOString().slice(0, 7))
   const [report, setReport] = React.useState<ReportEnvelope | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -104,14 +99,10 @@ export function ReportsView({ title, description }: { title: string; description
 
   const query = React.useMemo(() => {
     const q = new URLSearchParams()
-    if (type === 'attendance') {
-      if (month) q.set('month', month)
-    } else {
-      if (from) q.set('from', from)
-      if (to) q.set('to', to)
-    }
+    if (from) q.set('from', from)
+    if (to) q.set('to', to)
     return q
-  }, [type, from, to, month])
+  }, [from, to])
 
   const load = React.useCallback(async () => {
     setLoading(true)
@@ -165,35 +156,18 @@ export function ReportsView({ title, description }: { title: string; description
           <div className="flex items-center gap-2 text-sm text-muted-foreground" aria-hidden="true">
             <CalendarRange className="size-4" />
           </div>
-          {type === 'attendance' ? (
-            <div className="grid gap-1.5">
-              <Label htmlFor="rep-month" className="text-xs">
-                Month
-              </Label>
-              <Input
-                id="rep-month"
-                type="month"
-                value={month}
-                onChange={(e) => setMonth(e.target.value)}
-                className="w-44"
-              />
-            </div>
-          ) : (
-            <>
-              <div className="grid gap-1.5">
-                <Label htmlFor="rep-from" className="text-xs">
-                  From
-                </Label>
-                <Input id="rep-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="rep-to" className="text-xs">
-                  To
-                </Label>
-                <Input id="rep-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
-              </div>
-            </>
-          )}
+          <div className="grid gap-1.5">
+            <Label htmlFor="rep-from" className="text-xs">
+              From
+            </Label>
+            <Input id="rep-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="rep-to" className="text-xs">
+              To
+            </Label>
+            <Input id="rep-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
+          </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <Button variant="outline" size="sm" className="min-h-9 gap-1.5" onClick={() => void load()} disabled={loading}>
               <RefreshCw className={cn('size-4', loading && 'animate-spin')} aria-hidden="true" />
@@ -223,7 +197,7 @@ export function ReportsView({ title, description }: { title: string; description
           HireSphere — {REPORT_TYPES.find((t) => t.key === type)?.label} report
         </h1>
         <p className="text-sm">
-          {type === 'attendance' ? `Month ${month}` : `${from || 'beginning'} → ${to || 'today'}`}
+          {`${from || 'beginning'} → ${to || 'today'}`}
         </p>
       </div>
 
@@ -288,7 +262,7 @@ export function OrgReportsPage(_props: unknown) {
   return (
     <ReportsView
       title="Organization Reports"
-      description="Org-wide recruitment, workforce and AI-screening exports. Filter by date, then export as CSV or print."
+      description="Recruitment, pipeline and AI-screening exports. Filter by date, then export as CSV or print."
     />
   )
 }

@@ -10,15 +10,11 @@ import type { LucideIcon } from 'lucide-react'
 import {
   BarChart3,
   Briefcase,
-  CalendarCheck2,
-  CalendarDays,
   ClipboardList,
   FileText,
-  IdCard,
   LayoutDashboard,
   ScrollText,
   Settings,
-  Target,
   UserRound,
   Users,
   UserRoundSearch,
@@ -33,7 +29,7 @@ export type NavItem = {
 }
 
 export type NavSection = {
-  area: string // 'admin' | 'hr' | 'portal' | 'employee'
+  area: string // 'admin' | 'hr' | 'portal'
   label: string
   roles: Role[] // roles allowed to see this section
   items: NavItem[]
@@ -57,14 +53,11 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Recruitment & HR',
     roles: ['HR', 'ADMIN'],
     items: [
-      { route: '/hr/dashboard', title: 'Dashboard', icon: LayoutDashboard, description: 'Pipeline, hiring activity and attendance at a glance' },
+      { route: '/hr/dashboard', title: 'Dashboard', icon: LayoutDashboard, description: 'Pipeline health and hiring activity at a glance' },
       { route: '/hr/jobs', title: 'Jobs', icon: Briefcase, description: 'Post, publish and manage openings' },
       { route: '/hr/applications', title: 'Applications', icon: ClipboardList, description: 'Screen, track and move candidates through the pipeline' },
-      { route: '/hr/employees', title: 'Employees', icon: IdCard, description: 'Employee records and onboarding' },
-      { route: '/hr/attendance', title: 'Attendance', icon: CalendarCheck2, description: 'Daily attendance and monthly summaries' },
-      { route: '/hr/leaves', title: 'Leave Approvals', icon: CalendarDays, description: 'Approve or reject leave requests' },
-      { route: '/hr/performance', title: 'Performance', icon: Target, description: 'Periodic reviews and ratings' },
-      { route: '/hr/reports', title: 'Reports', icon: BarChart3, description: 'Recruitment and workforce exports' },
+      { route: '/hr/reports', title: 'Reports', icon: BarChart3, description: 'Recruitment and screening exports' },
+      { route: '/hr/profile', title: 'Profile & Security', icon: UserRound, description: 'Edit your HR profile and change your password' },
     ],
   },
   {
@@ -76,18 +69,6 @@ export const NAV_SECTIONS: NavSection[] = [
       { route: '/portal/jobs', title: 'Browse Jobs', icon: UserRoundSearch, description: 'Find open roles that match your skills' },
       { route: '/portal/applications', title: 'My Applications', icon: FileText, description: 'Track status and interview schedules' },
       { route: '/portal/profile', title: 'My Profile', icon: UserRound, description: 'Resume, contact details and profile strength' },
-    ],
-  },
-  {
-    area: 'employee',
-    label: 'Employee Portal',
-    roles: ['EMPLOYEE'],
-    items: [
-      { route: '/employee/dashboard', title: 'Dashboard', icon: LayoutDashboard, description: 'Your day at HireSphere' },
-      { route: '/employee/profile', title: 'My Profile', icon: UserRound, description: 'Personal and employment details' },
-      { route: '/employee/attendance', title: 'Attendance', icon: CalendarCheck2, description: 'Your attendance history and hours' },
-      { route: '/employee/leaves', title: 'Leave', icon: CalendarDays, description: 'Balances, requests and history' },
-      { route: '/employee/performance', title: 'Performance', icon: Target, description: 'Reviews, goals and feedback' },
     ],
   },
 ]

@@ -11,14 +11,12 @@ import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   Briefcase,
-  CalendarDays,
   FileText,
   LayoutDashboard,
   RefreshCw,
   ScrollText,
   UserCheck,
   UserRoundSearch,
-  Users,
 } from 'lucide-react'
 import { get } from '@/lib/api-client'
 import { PageHeader } from '@/components/spa/shared/PageHeader'
@@ -32,33 +30,26 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import {
-  DepartmentPieChart,
   FunnelChart,
   TrendAreaChart,
-  type AttendanceDatum,
   type FunnelDatum,
-  type SliceDatum,
   type TrendDatum,
 } from '@/components/spa/shared/charts'
 import { formatRelativeTime, formatShortDateTime, label } from '@/components/spa/shared/formatters'
 import { cn } from '@/lib/utils'
 
 type DashboardStats = {
-  totalEmployees: number
   activeJobs: number
   totalCandidates: number
   totalApplications: number
   shortlisted: number
   interviewsScheduled: number
   hired: number
-  pendingLeaves: number
 }
 
 type DashboardCharts = {
   funnel: FunnelDatum[]
   applicationTrends: TrendDatum[]
-  departmentWise: SliceDatum[]
-  attendanceOverview: AttendanceDatum[]
   recentApplications: {
     id: string
     candidateName: string
@@ -121,7 +112,7 @@ export function AdminDashboard(_props: unknown) {
     <div className="space-y-6">
       <PageHeader
         title="Admin Dashboard"
-        description="Organization-wide hiring, workforce and platform activity."
+        description="Organization-wide recruitment and platform activity."
         actions={
           <Button variant="outline" size="sm" className="min-h-9 gap-1.5" onClick={() => void load()} disabled={loading}>
             <RefreshCw className={cn('size-4', loading && 'animate-spin')} aria-hidden="true" />
@@ -134,7 +125,7 @@ export function AdminDashboard(_props: unknown) {
         <ErrorState title="Could not load the dashboard" message={error} onRetry={() => void load()} />
       ) : loading ? (
         <div className="space-y-6" role="status" aria-live="polite">
-          <SkeletonCards count={6} />
+          <SkeletonCards count={4} />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className="h-72 animate-pulse rounded-xl border bg-card" />
@@ -148,29 +139,11 @@ export function AdminDashboard(_props: unknown) {
       ) : (
         <>
           {/* ---- KPI cards ---- */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-            <StatCard icon={Users} label="Employees" value={stats?.totalEmployees ?? '—'} hint="Employees on record" index={0} />
-            <StatCard icon={Briefcase} label="Active jobs" value={stats?.activeJobs ?? '—'} hint="Open postings" index={1} />
-            <StatCard icon={UserRoundSearch} label="Candidates" value={stats?.totalCandidates ?? '—'} hint="Registered candidates" index={2} />
-            <StatCard icon={FileText} label="Applications" value={stats?.totalApplications ?? '—'} hint="All-time submissions" index={3} />
-            <StatCard icon={UserCheck} label="Hired" value={stats?.hired ?? '—'} hint="Applications hired" index={4} />
-            <StatCard
-              icon={CalendarDays}
-              label="Pending leaves"
-              value={stats?.pendingLeaves ?? '—'}
-              hint="Awaiting approval"
-              index={5}
-              trend={
-                stats && stats.pendingLeaves > 0 ? (
-                  <Link
-                    href="#/hr/leaves"
-                    className="rounded-full bg-warning/15 px-2.5 py-1 text-xs font-medium text-[var(--warning)] hover:opacity-90"
-                  >
-                    Review
-                  </Link>
-                ) : undefined
-              }
-            />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard icon={Briefcase} label="Active jobs" value={stats?.activeJobs ?? '—'} hint="Open postings" index={0} />
+            <StatCard icon={UserRoundSearch} label="Candidates" value={stats?.totalCandidates ?? '—'} hint="Registered candidates" index={1} />
+            <StatCard icon={FileText} label="Applications" value={stats?.totalApplications ?? '—'} hint="All-time submissions" index={2} />
+            <StatCard icon={UserCheck} label="Hired" value={stats?.hired ?? '—'} hint="Applications hired" index={3} />
           </div>
 
           {/* ---- Charts ---- */}
@@ -214,14 +187,6 @@ export function AdminDashboard(_props: unknown) {
               </p>
             </motion.div>
 
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: 0.15 }}
-              className="rounded-xl border bg-card p-4 sm:p-6"
-            >
-              <DepartmentPieChart data={charts?.departmentWise ?? []} height={260} />
-            </motion.div>
           </div>
 
           {/* ---- Recent applications + audit feed ---- */}

@@ -13,19 +13,14 @@ import {
   BadgeCheck,
   BrainCircuit,
   Briefcase,
-  CalendarCheck2,
   ChevronRight,
   ClipboardList,
   FileSearch,
-  IdCard,
-  Leaf,
   Menu,
   Radar,
   ScrollText,
   Sparkles,
-  Target,
   UserRoundSearch,
-  Users,
   type LucideIcon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -209,13 +204,12 @@ function Hero() {
             Academic full-stack + AI project · Explainable resume matching
           </span>
           <h1 className="hero-text-shadow mt-6 text-4xl font-bold leading-tight tracking-tight text-white drop-shadow-lg sm:text-5xl lg:text-6xl">
-            AI-Powered Recruitment &{' '}
-            <span className="text-gradient">Employee Management</span>
+            AI-Powered <span className="text-gradient">Recruitment</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base font-medium leading-relaxed text-white/90 drop-shadow sm:text-lg">
             HireSphere AI scores every resume against the job with explainable TF-IDF +
-            cosine-similarity matching — while HR keeps full control of the pipeline, from posting
-            and interviews to attendance, leave and performance.
+            cosine-similarity matching — while HR keeps full control of the pipeline, from job
+            postings and screening through interviews and hiring decisions.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" className="btn-get-started min-h-11 w-full sm:w-auto">
@@ -228,6 +222,12 @@ function Hero() {
               <a href="#/login">Log in</a>
             </Button>
           </div>
+          <p className="mt-4 text-sm text-white/80">
+            Hiring team?{' '}
+            <a href="#/login" className="font-semibold text-white underline underline-offset-4 hover:text-white/90">
+              HR / Recruiter sign in
+            </a>
+          </p>
         </motion.div>
 
         <motion.div
@@ -237,8 +237,8 @@ function Hero() {
           aria-label="Platform overview"
         >
           {[
-            { value: '2 suites', label: 'Recruitment + Employee lifecycle' },
-            { value: '4 portals', label: 'Admin · HR · Candidate · Employee' },
+            { value: 'Recruitment suite', label: 'From job posting through hiring decisions' },
+            { value: '3 portals', label: 'Admin · HR · Candidate' },
             { value: 'Explainable AI', label: 'Every score shows its evidence' },
           ].map((s) => (
             <div key={s.value} role="listitem" className="glass rounded-xl px-4 py-3.5 text-center ring-1 ring-white/10">
@@ -279,40 +279,13 @@ const RECRUITMENT_FEATURES = [
   },
 ]
 
-const EMPLOYEE_FEATURES = [
-  {
-    icon: IdCard,
-    title: 'Employee records & onboarding',
-    description:
-      'One click converts a hired candidate into an employee with code, department, leave balances and their own portal login.',
-  },
-  {
-    icon: CalendarCheck2,
-    title: 'Attendance',
-    description:
-      'Daily attendance with check-in/out, work hours, monthly summaries and HR corrections — including WFH and half-day states.',
-  },
-  {
-    icon: Leaf,
-    title: 'Leave management',
-    description:
-      'Leave types with annual quotas, balance checks, overlap detection, and a clean HR approval queue with notify-on-decision.',
-  },
-  {
-    icon: Target,
-    title: 'Performance reviews',
-    description:
-      'Structured periodic reviews with ratings, goals, achievements and strengths — visible to each employee in their portal.',
-  },
-]
-
 function Features() {
   return (
     <section id="features" className="relative mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6" aria-label="Features">
       <SectionHeading
         eyebrow="Features"
-        title={<>Two suites, <span className="text-gradient">one platform</span></>}
-        description="Everything from the first job post to the last performance review — with the AI doing the reading, not the deciding."
+        title={<>Recruitment, <span className="text-gradient">made clearer</span></>}
+        description="From the first job post to the final hiring decision — with the AI doing the reading, not the deciding."
       />
       <div className="mt-10 space-y-8">
         <div>
@@ -322,17 +295,6 @@ function Features() {
           </h3>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {RECRUITMENT_FEATURES.map((f, i) => (
-              <FeatureCard key={f.title} {...f} index={i} />
-            ))}
-          </div>
-        </div>
-        <div>
-          <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            <Users className="size-4 text-primary" aria-hidden="true" />
-            Employee suite
-          </h3>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {EMPLOYEE_FEATURES.map((f, i) => (
               <FeatureCard key={f.title} {...f} index={i} />
             ))}
           </div>
@@ -360,8 +322,8 @@ const WORKFLOW_STEPS = [
   },
   {
     icon: BadgeCheck,
-    title: 'Hire → Employee',
-    description: 'One click converts the hire into an employee record with balances and portal access.',
+    title: 'Decide',
+    description: 'HR weighs screening evidence and interview feedback, then records the hiring decision.',
   },
 ]
 
@@ -372,7 +334,7 @@ function Workflow() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
           eyebrow="Workflow"
-          title="From posting to onboarding in four steps"
+          title="From posting to hiring decision in four steps"
           description="A deliberate, auditable pipeline — the AI ranks, humans decide."
         />
         <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -439,12 +401,6 @@ const IMPACT_BULLETS = [
     description:
       'Scores are a documented TF-IDF + skill-coverage formula — no opaque model, no auto-rejection. HR sees matched skills, missing skills and the evidence snippets.',
   },
-  {
-    icon: Users,
-    title: 'One system, whole lifecycle',
-    description:
-      'The moment someone is hired, their employee record, leave balances and portal exist — no copy-pasting between recruitment and HR tools.',
-  },
 ]
 
 function Impact() {
@@ -504,8 +460,8 @@ function Footer() {
           <div className="max-w-sm space-y-3">
             <Logo />
             <p className="text-sm leading-relaxed text-muted-foreground">
-              AI-powered recruitment and employee management — explainable matching, a controlled
-              pipeline and a complete HR back office.
+              AI-powered recruitment — explainable matching, a controlled pipeline and clear
+              hiring decisions.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:gap-16">

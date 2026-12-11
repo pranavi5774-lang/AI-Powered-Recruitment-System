@@ -65,6 +65,9 @@ export function analyzeResume(resumeText: string, job: JobRequirements): MatchRe
   if (!cleanResume || cleanResume.length < 40) {
     throw new AnalysisError('EMPTY_RESUME', 'Resume text is empty or too short to analyze');
   }
+  if (normalizeText(job.description ?? '').length < 20) {
+    throw new AnalysisError('MISSING_JOB_DESCRIPTION', 'Job posting has no description to compare against');
+  }
   const cleanJob = jobTextOf(job);
   if (!cleanJob || cleanJob.length < 20) {
     throw new AnalysisError('MISSING_JOB_DESCRIPTION', 'Job posting has no description to compare against');
